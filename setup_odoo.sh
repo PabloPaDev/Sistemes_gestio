@@ -87,6 +87,25 @@ COPY ./dev_addons/* /mnt/extra-addons/
 USER odoo
 WORKDIR /mnt/extra-addons
 EOF
+# Crear carpeta para configuración de PostgreSQL
+mkdir -p "$PROJECT_DIR/db_config"
+
+# pg_hba.conf
+cat > "$PROJECT_DIR/db_config/pg_hba.conf" << 'EOF'
+# TYPE  DATABASE        USER            ADDRESS                 METHOD
+local   all             all                                     peer
+host    all             all             127.0.0.1/32            md5
+host    all             all             0.0.0.0/0               md5
+EOF
+
+# postgresql.conf
+cat > "$PROJECT_DIR/db_config/postgresql.conf" << 'EOF'
+listen_addresses = '*'
+port = 5432
+max_connections = 200
+shared_buffers = 128MB
+EOF
+
 
     cat > docker-compose.yml <<EOF
 services:
